@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>英単語クイズ</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background-color: #f0f0f0; }
+    #quiz-container { margin: 50px auto; width: 90%; max-width: 600px; background: #fff; padding: 20px; border-radius: 10px; }
+    .option { display: block; margin: 10px auto; padding: 10px; width: 80%; background: #e0e0e0; border: none; font-size: 16px; cursor: pointer; border-radius: 5px; }
+    .option:hover { background: #d0d0ff; }
+    #timer { font-size: 24px; margin: 10px; }
+    #score { font-size: 20px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div id="start-screen" style="text-align:center; padding: 60px;">
+    <h1 style="font-size: 2em; color: #333;">ターゲット101－200　１０問チャレンジ！</h1>
+    <p style="font-size: 1.2em; margin: 20px;">～素早く正しい答えを選べ～</p>
+    <button onclick="startQuiz()" style="padding: 12px 30px; font-size: 1.1em; background-color: #4CAF50; color: white; border: none; border-radius: 8px; cursor: pointer;">スタート</button>
+  </div>
+  <div id="quiz-container" style="display:none;">
+    <h1>英単語クイズ</h1>
+    <div id="question"></div>
+    <div id="options"></div>
+    <div id="timer">10</div>
+    <div id="score"></div>
+  </div>
+
+  <script>
+const quizData = [
+  { word: "notice", meaning: "気づく" },
+  { word: "refer", meaning: "言及する・関連する" },
+  { word: "approach", meaning: "近づく" },
+  { word: "wonder", meaning: "かなと思う" },
+  { word: "imagine", meaning: "想像する" },
+  { word: "recognize", meaning: "認識する・認める" },
+  { word: "solve", meaning: "解決する" },
+  { word: "occur", meaning: "起こる・生じる" },
+  { word: "argue", meaning: "主張する・議論する" },
+  { word: "claim", meaning: "主張する・請求する" },
+  { word: "express", meaning: "表現する・述べる" },
+  { word: "draw", meaning: "引き出す・描く・引く" },
+  { word: "waste", meaning: "浪費する・無駄にする" },
+  { word: "advance", meaning: "進歩させる" },
+  { word: "spread", meaning: "広がる・広める" },
+  { word: "prepare", meaning: "準備する" },
+  { word: "gain", meaning: "得る・獲得する" },
+  { word: "achieve", meaning: "達成する" },
+  { word: "establish", meaning: "確立する・設立する" },
+  { word: "supply", meaning: "供給する" },
+  { word: "suppose", meaning: "仮定する・思う" },
+  { word: "perform", meaning: "行う・演奏する" },
+  { word: "prefer", meaning: "好む・選ぶ" },
+  { word: "determine", meaning: "決定する・決心する" },
+  { word: "treat", meaning: "扱う・治療する" },
+  { word: "prove", meaning: "証明する" },
+  { word: "apply", meaning: "適用する・申し込む" },
+  { word: "mention", meaning: "言及する・述べる" },
+  { word: "communicate", meaning: "情報交換をする" },
+  { word: "contain", meaning: "含む" },
+  { word: "contact", meaning: "連絡する・接触する" },
+  { word: "regard", meaning: "見なす・評価する" },
+  { word: "respect", meaning: "尊敬する・尊重する" },
+  { word: "search", meaning: "探す・捜索する" },
+  { word: "connect", meaning: "つなぐ" },
+  { word: "decline", meaning: "減少する・衰退する" },
+  { word: "prevent", meaning: "妨げる・防ぐ" },
+  { word: "suffer", meaning: "苦しむ・患う" },
+  { word: "survive", meaning: "生き残る・乗り切る" },
+  { word: "publish", meaning: "出版する・公表する" },
+  { word: "opportunity", meaning: "機会・チャンス" },
+  { word: "task", meaning: "仕事・課題" },
+  { word: "industry", meaning: "産業・工業" },
+  { word: "medium", meaning: "媒体・中間" },
+  { word: "economy", meaning: "経済・節約" },
+  { word: "policy", meaning: "政策・方針" },
+  { word: "account", meaning: "説明・口座" },
+  { word: "trade", meaning: "貿易・取引" },
+  { word: "model", meaning: "模型・モデル" },
+  { word: "figure", meaning: "数字・人物" },
+  { word: "cell", meaning: "細胞・独房" },
+  { word: "image", meaning: "画像・印象" },
+  { word: "emotion", meaning: "感情・情動" },
+  { word: "stress", meaning: "ストレス・強調" },
+  { word: "decade", meaning: "10年間" },
+  { word: "range", meaning: "範囲・山脈" },
+  { word: "character", meaning: "性格・文字" },
+  { word: "advantage", meaning: "利点・有利" },
+  { word: "phrase", meaning: "句・表現" },
+  { word: "damage", meaning: "損害・被害" },
+  { word: "impact", meaning: "影響・衝撃" },
+  { word: "method", meaning: "方法・手法" },
+  { word: "resource", meaning: "資源・資料" },
+  { word: "region", meaning: "地域・地方" },
+  { word: "medicine", meaning: "薬・医学" },
+  { word: "detail", meaning: "詳細・細部" },
+  { word: "feature", meaning: "特徴・機能" },
+  { word: "function", meaning: "機能・働き" },
+  { word: "access", meaning: "利用・入手・接近" },
+  { word: "item", meaning: "項目・商品" },
+  { word: "income", meaning: "収入・所得" },
+  { word: "attitude", meaning: "態度・姿勢" },
+  { word: "site", meaning: "用地・場所・サイト" },
+  { word: "aspect", meaning: "側面・観点" },
+  { word: "structure", meaning: "構造・建造物" },
+  { word: "habit", meaning: "習慣・癖" },
+  { word: "link", meaning: "関連・つながり・リンク" },
+  { word: "instance", meaning: "例・場合" },
+  { word: "positive", meaning: "積極的な・肯定的な" },
+  { word: "negative", meaning: "消極的な・否定的な" },
+  { word: "complex", meaning: "複雑な・複合の" },
+  { word: "current", meaning: "現在の・現代の" },
+  { word: "mental", meaning: "精神的・心の" },
+  { word: "specific", meaning: "特定の・具体的な" },
+  { word: "significant", meaning: "重要な・意味のある" },
+  { word: "essential", meaning: "必要不可欠な・本質的な" },
+  { word: "official", meaning: "公式の・役所の" },
+  { word: "financial", meaning: "金融の・財政の" },
+  { word: "academic", meaning: "学術的な・大学の" },
+  { word: "aware", meaning: "気づいて・認識して" },
+  { word: "worth", meaning: "値する・価値がある" },
+  { word: "potential", meaning: "潜在的な・可能性を秘めた" },
+  { word: "active", meaning: "活発な・積極的な" },
+  { word: "digital", meaning: "デジタルの・電子の" },
+  { word: "mobile", meaning: "携帯式の・移動式の" },
+  { word: "novel", meaning: "斬新な・目新しい" },
+  { word: "plastic", meaning: "プラスチックの・柔軟な" },
+  { word: "chemical", meaning: "化学の・化学的な" },
+  { word: "necessary", meaning: "必要な・必須の" },
+  { word: "eventually", meaning: "最終的に・結局" }
+];
+
+
+    let currentQuestion = 0;
+let history = [];
+let currentQ = null;
+    let score = 0;
+    let startTime, timerInterval;
+    const totalQuestions = 10;
+
+    function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+    function nextQuestion() {
+      if (currentQuestion >= totalQuestions) {
+        document.getElementById("question").textContent = "クイズ終了！";
+        document.getElementById("options").innerHTML = "";
+        document.getElementById("score").textContent = `あなたのスコア：${score} 点`;
+        document.getElementById("timer").style.display = "none";
+let resultTable = "<h3>結果一覧</h3><table style='width:100%;border-collapse:collapse;text-align:left;'><tr><th>単語</th><th>あなたの回答</th><th>正解</th></tr>";
+history.forEach(item => {
+  const isCorrect = item.yourAnswer === item.correctAnswer;
+  const mark = isCorrect ? "○" : "×";
+resultTable += `<tr style="color:${isCorrect ? "green" : "red"}"><td>${item.word}</td><td>${item.yourAnswer || "（無回答）"} ${mark}</td><td>${item.correctAnswer}</td></tr>`;
+});
+resultTable += "</table>";
+document.getElementById("score").innerHTML += resultTable;
+        return;
+      }
+
+      const shuffled = shuffle([...quizData]);
+      const q = shuffled[0];
+  currentQ = q;
+      const options = shuffle([
+        q.meaning, shuffled[1].meaning, shuffled[2].meaning, shuffled[3].meaning
+      ]);
+
+      document.getElementById("question").textContent = `Q${currentQuestion + 1}: 「${q.word}」の意味は？`;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(option, q.meaning);
+        optionsDiv.appendChild(btn);
+      });
+
+      startTime = Date.now();
+      startTimer();
+    }
+
+    function selectAnswer(selected, correct) {
+      const elapsed = (Date.now() - startTime) / 1000;
+      clearInterval(timerInterval);
+      let points = 0;
+      if (selected === correct) {
+        if (elapsed <= 3) points = 10;
+        else if (elapsed <= 5) points = 8;
+        else if (elapsed <= 8) points = 7;
+        else if (elapsed <= 10) points = 6;
+      }
+      score += points;
+      currentQuestion++;
+      history.push({ word: currentQ.word, yourAnswer: selected, correctAnswer: correct });
+      setTimeout(nextQuestion, 500);
+    }
+
+    function startTimer() {
+      let timeLeft = 10;
+      const timerEl = document.getElementById("timer");
+      timerEl.textContent = timeLeft;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          selectAnswer("", ""); // タイムアウト処理
+        }
+      }, 1000);
+    }
+
+    function startQuiz() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-container').style.display = 'block';
+  nextQuestion();
+}
+  </script>
+</body>
+</html>
